@@ -20,7 +20,7 @@ It is independent of *what* occupies that column: with [dsh-better-sidebar](http
 
 | | |
 |---|---|
-| DSH | `0.1.5-rc.1+` (the native right column arrived in `0.1.5-alpha.1`; verified on `0.1.5-rc.1`, `0.1.7-rc.2`, `0.2.0-rc.2` and `0.2.2-rc.5` — from `0.1.7` the frame template became three track expressions, and the plugin splits track expressions at top-level whitespace so both spellings work) |
+| DSH | `>=0.2.2-rc.5 <0.4.0-0` (current support; verified on `0.2.2-rc.5` and `0.3.0-rc.1`. `0.1.5-rc.1`, `0.1.7-rc.2` and `0.2.0-rc.2` are historical verification (old code), outside the engines range — the native right column arrived in `0.1.5-alpha.1`; from `0.1.7` the frame template became three track expressions, and the plugin splits track expressions at top-level whitespace so both spellings work) |
 | Node.js | `>= 20` |
 | Build | **None**: `lib/index.js` (host half) and `lib/client.js` (browser half) are the hand-written plain-JS sources — no TypeScript, no bundler |
 
@@ -42,7 +42,7 @@ node install.mjs --dry-run && node install.mjs   # link: dependency + bundles en
 # then restart DSH
 ```
 
-`install.mjs` supports two mount channels and always clears the other one — the same package mounted from two Loader sources makes `dsh-client-modules` throw.
+`install.mjs` supports two mount channels and always clears the other one — the same package mounted from two Loader sources makes `dsh-client-modules` throw. It targets `${DSH_HOME:-~/.dsh}/profiles/web` by default (override with `--profile <dir>`), using directory junctions on Windows and symlinks on POSIX systems.
 
 ## Design notes (each point is a real trap this plugin had to solve)
 

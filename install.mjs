@@ -39,12 +39,13 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
-  readlinkSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -62,10 +63,23 @@ const dryRun = argv.includes('--dry-run') || argv.includes('-n')
 const remove = argv.includes('--remove')
 const manual = argv.includes('--manual')
 const profileFlag = argv.indexOf('--profile')
+
+/** 与 DSH 的 resolveDshHome 对齐：空白 DSH_HOME 视为未设置，展开 ~ 前缀，并归一为绝对路径。 */
+function resolveDshHome() {
+  const raw = process.env.DSH_HOME
+  const selected = raw !== undefined && raw.trim().length > 0 ? raw : join(homedir(), '.dsh')
+  const expanded = selected === '~'
+    ? homedir()
+    : selected.startsWith('~/') || selected.startsWith('~\\')
+      ? join(homedir(), selected.slice(2))
+      : selected
+  return resolve(expanded)
+}
+
 const PROFILE = resolve(
   profileFlag >= 0 && argv[profileFlag + 1] !== undefined
     ? argv[profileFlag + 1]
-    : join(process.env.HOME ?? process.env.USERPROFILE ?? '.', '.dsh', 'profiles', 'web'),
+    : join(resolveDshHome(), 'profiles', 'web'),
 )
 const MANIFEST = join(PROFILE, 'package.json')
 const PATCH = join(PROFILE, 'cordis.patch.yml')
@@ -159,7 +173,19 @@ if (wantManual && hadBlock) note(`cordis.patch.yml 原地替换手动 insert 段
 let linkState = 'absent'
 try {
   const stat = lstatSync(LINK)
-  linkState = stat.isSymbolicLink() ? (readlinkSync(LINK) === PKG_DIR ? 'ok' : 'other') : 'not-a-link'
+  if (!stat.isSymbolicLink()) {
+    linkState = 'not-a-link'
+  } else {
+    let same = false
+    try {
+      same = realpathSync(LINK) === realpathSync(PKG_DIR)
+    } catch {
+      // 悬空链接仍占用 LINK：判为 'other' 走删除重建；若判为 'absent'，
+      // 后面的 symlinkSync 会因同名项已存在而报 EEXIST。
+      same = false
+    }
+    linkState = same ? 'ok' : 'other'
+  }
 } catch {
   linkState = 'absent'
 }
@@ -241,7 +267,7 @@ if (existsSync(PATCH) || wantManual) {
 if (wantLink) {
   if (linkState === 'absent') mkdirSync(dirname(LINK), { recursive: true })
   if (linkState === 'other') rmSync(LINK, { force: true })
-  if (linkState !== 'ok') symlinkSync(PKG_DIR, LINK)
+  if (linkState !== 'ok') symlinkSync(PKG_DIR, LINK, process.platform === 'win32' ? 'junction' : 'dir')
 } else if (linkState === 'ok' || linkState === 'other') {
   rmSync(LINK, { force: true })
 }

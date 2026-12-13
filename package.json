@@ -1,6 +1,6 @@
 {
   "name": "dsh-column-swap",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "DSH web plugin: swap DSH's native right column (the rightbar track) with the agent conversation column, keeping both widths, plus a top-right toggle that is the master switch for every effect. Independent of whichever plugin occupies that column.",
   "type": "module",
   "main": "lib/index.js",
@@ -14,9 +14,6 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
-    },
-    "engines": {
-      "dsh": ">=0.1.5-rc.1"
     },
     "client": {
       "platform": "web",
@@ -54,7 +51,8 @@
     "url": "https://github.com/lakersoul/dsh-column-swap/issues"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
   },
   "scripts": {
     "check": "node --check lib/index.js && node --check lib/client.js && node --check install.mjs"

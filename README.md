@@ -20,7 +20,7 @@ DSH 的 `AppFrame` 是一个三轨 grid：
 
 | | |
 |---|---|
-| DSH | `0.1.5-rc.1+`（原生右侧栏自 `0.1.5-alpha.1` 引入；本插件实测于 `0.1.5-rc.1`、`0.1.7-rc.2`、`0.2.0-rc.2`、`0.2.2-rc.5` —— 帧模板自 `0.1.7` 起改为「三轨表达式」，插件按「顶层空白切分轨道表达式」同时兼容两代写法） |
+| DSH | `>=0.2.2-rc.5 <0.4.0-0`（当前支持范围；已在 `0.2.2-rc.5`、`0.3.0-rc.1` 实测。`0.1.5-rc.1`、`0.1.7-rc.2`、`0.2.0-rc.2` 为历史验证（旧代码），不再进入 engines 声明 —— 原生右侧栏自 `0.1.5-alpha.1` 引入；帧模板自 `0.1.7` 起改为「三轨表达式」，插件按「顶层空白切分轨道表达式」同时兼容两代写法） |
 | Node.js | `>= 20` |
 | 构建 | **无需构建**：`lib/index.js`（宿主半边）与 `lib/client.js`（浏览器半边）本身就是手写纯 JS 源码，没有 TS / 打包步骤 |
 
@@ -55,7 +55,7 @@ node install.mjs               # 建立 link: 依赖 + 写入 bundles + node_mod
 | 改动的文件 | `<profile>/package.json`（`dependencies` 加 `link:<本包>`、`bundles` 追加本包名）+ `node_modules/dsh-column-swap` 符号链接 + 清掉手动段 | 只写 profile 的 `cordis.patch.yml` |
 | market 识别 | 「已安装 / 本地开发」；`dsh plugin` 也能参与 bundles 排序与 reconcile | 仍需依赖声明才可见 |
 
-- 默认 profile：`~/.dsh/profiles/web`；用 `--profile <目录>` 指定其它 profile。
+- 默认 profile：`${DSH_HOME:-~/.dsh}/profiles/web`（支持 `DSH_HOME` 环境变量，Windows 下使用目录联接 junction，macOS / Linux 使用符号链接）；用 `--profile <目录>` 指定其它 profile。
 - 幂等：重复执行只做差量改动；写入前备份为 `<文件>.bak-dsh-column-swap-<时间戳>`，并用 profile 内的 `yaml` 解析器校验 patch 结果仍是合法数组，不合法就整体中止、不写任何内容。
 - 时序：`bundles` 与 profile 装配都在启动时读取 ⇒ 需要重启 DSH；而摘除手动段会被 profile patch 层的 live watcher **立即**应用。
 
