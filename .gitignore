@@ -1,9 +1,16 @@
 # dependencies
 node_modules/
 
-# install.mjs / cordis.patch.yml 的备份（<file>.bak-dsh-column-swap-<时间戳>）
+# install.mjs / cordis.patch.yml backups (<file>.bak-dsh-column-swap-<timestamp>)
 *.bak-*
 *.bak
+
+# local-only agent instructions & developer notes (never commit)
+AGENTS.local.md
+CLAUDE.local.md
+*.local.md
+.env
+.env.*
 
 # editors / OS
 .DS_Store
